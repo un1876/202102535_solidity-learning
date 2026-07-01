@@ -93,7 +93,7 @@ describe("mytoken dploy",()=>{
                     ethers.parseUnits("1")))
                     .to.be.revertedWith("insufficient allowance");
         })
-        it("HW2// should transferFrom signer0 - > signer1",async()=>{
+        it("HW2// should transferFrom 33MT signer0 - > signer1",async()=>{
             const signer0=signers[0];
             const signer1=signers[1];
             await myTokenC.approve(signer1.address,ethers.parseUnits("33"));//approve

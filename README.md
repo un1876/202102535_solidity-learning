@@ -23,8 +23,8 @@
     TransferFrom
       ✔ should emit Approval event
       ✔  should be reverted with insufficient allowance err
-      ✔ HW2// should transferFrom signer0 - > signer1
+      ✔ HW2// should transferFrom 33MT signer0 - > signer1
 
 
-  10 passing (329ms)
+  10 passing (330ms)
 ```
