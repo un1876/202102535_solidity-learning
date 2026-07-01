@@ -10,11 +10,11 @@ contract MyToken {
     mapping(address=>uint256) public balance0f;
 
 
-    constructor(string memory _name,string memory _symbol,uint8 _decimals) {
+    constructor(string memory _name,string memory _symbol,uint8 _decimals,uint256 _amount) {
             name = _name;
             symbol = _symbol;
             decimals = _decimals;
-            _mint(1000000000000000000, msg.sender);
+            _mint(_amount*10**uint256(decimals), msg.sender);
             
     }
 
