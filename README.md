@@ -1,13 +1,30 @@
-# Sample Hardhat Project
+-HW2 과제 제출
 
-This project demonstrates a basic Hardhat use case. It comes with a sample contract, a test for that contract, and a Hardhat Ignition module that deploys that contract.
+## Test Result
 
-Try running some of the following tasks:
+`npx hardhat test` 실행 결과 (2026-07-01):
 
-```shell
-npx hardhat help
-npx hardhat test
-REPORT_GAS=true npx hardhat test
-npx hardhat node
-npx hardhat ignition deploy ./ignition/modules/Lock.ts
+```
+  mytoken dploy
+    ✔ should return 1MT balance for signer 0
+    Basic state value check
+      ✔ should return name
+      ✔ should return symbol
+      ✔ should return decimals
+      ✔ should return 100 totalSupply
+    Transfer
+500000000000000000n
+1
+0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266
+0x70997970C51812dc3A010C7d01b50e0d17dc79C8
+500000000000000000n
+      ✔ should have 0.5MT
+      ✔ should be reverted with insufficient balance err
+    TransferFrom
+      ✔ should emit Approval event
+      ✔  should be reverted with insufficient allowance err
+      ✔ HW2// should transferFrom signer0 - > signer1
+
+
+  10 passing (329ms)
 ```

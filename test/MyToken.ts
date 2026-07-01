@@ -75,5 +75,35 @@ describe("mytoken dploy",()=>{
         ).to.be.revertedWith("insufficient balance");
     })
     })
-    
+    describe("TransferFrom",()=>{
+        it("should emit Approval event",async()=>{
+            const signer1=signers[1];
+            await expect(
+                myTokenC.approve(signer1.address,ethers.parseUnits("10"))
+            ).to.emit(myTokenC,"Approval").withArgs(signer1.address,ethers.parseUnits("10"));
+        })
+        it(" should be reverted with insufficient allowance err",async()=>{
+            const signer0=signers[0];
+            const signer1=signers[1];
+            await expect(myTokenC
+                .connect(signer1)
+                .transferFrom(
+                    signer0.address,
+                    signer1.address,
+                    ethers.parseUnits("1")))
+                    .to.be.revertedWith("insufficient allowance");
+        })
+        it("HW2// should transferFrom signer0 - > signer1",async()=>{
+            const signer0=signers[0];
+            const signer1=signers[1];
+            await myTokenC.approve(signer1.address,ethers.parseUnits("33"));//approve
+            await myTokenC
+                .connect(signer1)
+                .transferFrom(
+                    signer0.address,
+                    signer1.address,
+                    ethers.parseUnits("33"));//transferFrom
+            expect(await myTokenC.balance0f(signer1.address)).equal(ethers.parseUnits("33"))//balance
+        })
+    })
 });

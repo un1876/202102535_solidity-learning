@@ -26,7 +26,7 @@ contract MyToken {
         emit Approval(spender,amount);
     }
     
-    function  transferFromn(address from, address to , uint256 amount)external {
+    function  transferFrom(address from, address to , uint256 amount)external {
         address spender = msg.sender;
         require(allowance[from][spender]>=amount,"insufficient allowance");
         allowance[from][spender] -=amount;
