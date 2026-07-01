@@ -23,7 +23,7 @@ contract MyToken {
         balance0f[owner] += amount;
     }
 
-    function transfor(uint256 amount, address to) external{
+    function transfer(uint256 amount, address to) external{
         require(balance0f[msg.sender]>=amount,"insufficient balance");
 
         balance0f[msg.sender]-=amount;
