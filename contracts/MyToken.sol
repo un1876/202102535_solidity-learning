@@ -22,14 +22,12 @@ contract MyToken {
         totalSupply +=amount;
         balance0f[owner] += amount;
     }
-    // function totalSupply() external view  returns (uint256) {
-    //     return totalSupply;
-    // }
-    // function balance0f(address owner) external view returns (uint256){
-    //     return balance0f[owner];
-    // }
-    // function name() external view returns (string memory){
-    //     return name;
-    // }
+
+    function transfor(uint256 amount, address to) external{
+        require(balance0f[msg.sender]>=amount,"insufficient balance");
+
+        balance0f[msg.sender]-=amount;
+        balance0f[to]+=amount;
+    }
 
 }

@@ -1,4 +1,4 @@
-import hre from "hardhat";
+import hre, { ethers } from "hardhat";
 
 import {expect} from "chai";
 import { MyToken } from "../typechain-types";
@@ -33,5 +33,11 @@ describe("mytoken dploy",()=>{
         const signer0 = signers[0];
         expect(await myTokenC.balance0f(signer0)).equal(1n*10n**18n);
         
-    })     
+    })  
+    it("should have 0.5MT",async()=>{
+        const signer1 = signers[1];
+        await myTokenC.transfer(ethers.parseUnits("0.5"),signer1.address);
+        console.log(await myTokenC.balance0f(signer1.address))
+        expect(await myTokenC.balance0f(signer1)).equal(ethers.parseUnits("0.5"))
+    })   
 });
