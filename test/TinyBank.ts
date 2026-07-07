@@ -16,7 +16,8 @@ describe("TinyBank",()=>{
             MINTING_AMOUNT,
         ]);
         tinyBankC = await hre.ethers.deployContract("TinyBank",[
-            await myTokenC.getAddress()
+            await myTokenC.getAddress(),
+            [signers[1].address, signers[2].address, signers[3].address],
         ]);
         await myTokenC.setManager(tinyBankC.getAddress())
     })
@@ -71,13 +72,30 @@ describe("TinyBank",()=>{
                 hre.ethers.parseUnits((BLOCKS + MINTING_AMOUNT + 1n).toString())
             );
         });
-        if ("Sould revert when changing rewardPerBlock by hacker",async()=>{
-            const hacker = signers[3];
-            const rewardToChange = hre.ethers.parseUnits("10000",DECIMALS);
+    })
+    describe("setRewardPerBlock (onlyAllConfirmed)",()=>{
+        it("should revert when caller is not a manager",async()=>{
+            const notManager = signers[9];
             await expect(
-                tinyBankC.setRewardPerBlock(rewardToChange)).to.be.revertedWith(
-                    "you are not autorized to manage this contract")
+                tinyBankC.connect(notManager).confirm()
+            ).to.be.revertedWith("You are not a manager");
         });
-          
+        it("should revert when not all managers confirmed",async()=>{
+            const [, m1, m2] = signers;
+            await tinyBankC.connect(m1).confirm();
+            await tinyBankC.connect(m2).confirm();
+            await expect(
+                tinyBankC.setRewardPerBlock(hre.ethers.parseUnits("2"))
+            ).to.be.revertedWith("Not all confirmed yet");
+        });
+        it("should set rewardPerBlock when all managers confirmed",async()=>{
+            const [, m1, m2, m3] = signers;
+            await tinyBankC.connect(m1).confirm();
+            await tinyBankC.connect(m2).confirm();
+            await tinyBankC.connect(m3).confirm();
+            const newReward = hre.ethers.parseUnits("2");
+            await tinyBankC.setRewardPerBlock(newReward);
+            expect(await tinyBankC.rewardPerBlock()).equal(newReward);
+        });
     })
 })

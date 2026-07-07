@@ -61,18 +61,11 @@ describe("mytoken dploy",()=>{
                 signer0.address,
                 signer1.address,
                 ethers.parseUnits("0.5"));
-                
-        // console.log(await myTokenC.balance0f(signer1.address));
+
         expect(await myTokenC.balance0f(signer1)).equal(ethers.parseUnits("0.5"));
 
-        const filter =myTokenC.filters.Transfer(signer0.address); 
+        const filter =myTokenC.filters.Transfer(signer0.address);
         const logs =await myTokenC.queryFilter(filter,0,"latest");// require high resource
-        // console.log(logs.length);
-
-
-        // console.log(logs[0].args.from);
-        // console.log(logs[0].args.to);
-        // console.log(logs[0].args.value);
     })
 
         it("should be reverted with insufficient balance err",async()=>{

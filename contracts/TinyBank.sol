@@ -10,7 +10,7 @@
 
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.28;
-import "./ManagedAccess.sol";
+import "./MultiManagedAccess.sol";
 
 interface  IMyToken {
     function transfer(uint256 amount, address to) external;
@@ -18,20 +18,20 @@ interface  IMyToken {
     function mint(uint256 amount, address owner)external;
 
 }
-contract TinyBank is ManagedAccess{
+contract TinyBank is MultiManagedAccess{
     event Staked(address,uint256);
     event Withdraw(uint256 amount, address to);
     IMyToken public stakingToken;
 
     mapping (address => uint) public  lastCalimedBlock;
     // address[] public stakedUsers;
-    uint256 rewardPerBlock;
+    uint256 public rewardPerBlock;
     uint defaultRewardPerBlock = 1 * 10**18;
 
     mapping (address => uint) public  staked;
     uint256  public totalstaked;
 
-    constructor(IMyToken _stakingToken)ManagedAccess(msg.sender,msg.sender){ 
+    constructor(IMyToken _stakingToken, address[3] memory _managers)MultiManagedAccess(msg.sender,_managers){
         stakingToken =_stakingToken;
         rewardPerBlock =defaultRewardPerBlock;
     }
@@ -49,11 +49,11 @@ contract TinyBank is ManagedAccess{
         _; // caller 's code
     }
 
-    function setRewardPerBlock(uint256 _amount)external{
+    function setRewardPerBlock(uint256 _amount)external onlyAllConfirmed{
         rewardPerBlock =_amount;
     }
     function stake(uint256 _amount) external updateReward(msg.sender){  
-        require(_amount >=0, "cannot stake 0 amount");
+        require(_amount > 0, "cannot stake 0 amount");
         // updateReward(msg.sender);
         stakingToken.transferFrom(msg.sender,address(this),_amount);
         staked[msg.sender]+= _amount;
