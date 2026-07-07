@@ -29,4 +29,17 @@ describe("TinyBank",()=>{
         })
 
     })
+    describe("Staking",async()=>{
+        it("should return staked amount",async()=>{
+            const signer0 = signers[0];
+            const stakingAmount = hre.ethers.parseUnits("50",DECIMALS);
+            await myTokenC.approve(await tinyBankC.getAddress(),stakingAmount);
+            await tinyBankC.stake(stakingAmount);
+            expect(await tinyBankC.staked(signer0.address)).equal(stakingAmount);
+            expect(await tinyBankC.totalstaked()).equal(stakingAmount);
+            expect(await myTokenC.balance0f(tinyBankC)).equal(
+                await tinyBankC.totalstaked()
+            );
+        });
+    })
 })
