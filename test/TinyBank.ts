@@ -2,10 +2,13 @@ import hre from "hardhat";
 import {expect} from "chai";
 import { DECIMALS,MINTING_AMOUNT } from "./constant";
 import { MyToken, TinyBank } from "../typechain-types";
+import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 describe("TinyBank",()=>{
+    let signers: HardhatEthersSigner[];
     let myTokenC: MyToken;
     let tinyBankC : TinyBank;
     beforeEach(async()=>{
+        signers = await hre.ethers.getSigners();
         myTokenC = await hre.ethers.deployContract("MyToken",[
             "MyToken",
             "MT",
@@ -20,5 +23,10 @@ describe("TinyBank",()=>{
         it("should retrun totalStaked 0",async ()=>{
             expect (await tinyBankC.totalstaked()).equal(0);
         })
+        it ("should return staked 0 amount of signer0",async ()=>{
+            const signer0 = signers[0]
+            expect(await tinyBankC.staked(signer0.address)).equal(0);
+        })
+
     })
 })
