@@ -4,8 +4,8 @@ import {expect} from "chai";
 import { MyToken } from "../typechain-types";
 import {HardhatEthersSigner} from "@nomicfoundation/hardhat-ethers/signers";
 
-const mintingAmount=100n;
-const decimals = 18n;
+const MINTING_AMOUNT=100n;
+const DECIMALS = 18n;
 describe("mytoken dploy",()=>{
     let myTokenC:MyToken;
     let signers: HardhatEthersSigner[];
@@ -14,8 +14,8 @@ describe("mytoken dploy",()=>{
          myTokenC = await hre.ethers.deployContract("MyToken",[
             "MyToken",
             "MT",
-            decimals,
-            mintingAmount,
+            DECIMALS,
+            MINTING_AMOUNT,
         ]);
     });
     describe("Basic state value check",()=>{
@@ -25,17 +25,17 @@ describe("mytoken dploy",()=>{
         it("should return symbol",async()=>{
                 expect(await myTokenC.symbol()).equal("MT");
             })
-        it("should return decimals",async()=>{
-                expect(await myTokenC.decimals()).equal(decimals);
+        it("should return DECIMALS",async()=>{
+                expect(await myTokenC.decimals()).equal(DECIMALS);
         })
         it("should return 100 totalSupply",async()=>{
-            expect(await myTokenC.totalSupply()).equal(mintingAmount*10n**decimals); 
+            expect(await myTokenC.totalSupply()).equal(MINTING_AMOUNT*10n**DECIMALS); 
         })
     })
 
     it("should return 1MT balance for signer 0",async()=>{
         const signer0 = signers[0];
-        expect(await myTokenC.balance0f(signer0)).equal(mintingAmount*10n**decimals);
+        expect(await myTokenC.balance0f(signer0)).equal(MINTING_AMOUNT*10n**DECIMALS);
         
     })  
     describe("Transfer",()=>{
@@ -68,7 +68,7 @@ describe("mytoken dploy",()=>{
         const signer1 = signers[1];
         await expect(
             myTokenC.transfer(
-                ethers.parseUnits((mintingAmount+1n).toString()),
+                ethers.parseUnits((MINTING_AMOUNT+1n).toString()),
                 signer1.address
             ),
             signer1.address
