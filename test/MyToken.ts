@@ -3,9 +3,9 @@ import hre, { ethers } from "hardhat";
 import {expect} from "chai";
 import { MyToken } from "../typechain-types";
 import {HardhatEthersSigner} from "@nomicfoundation/hardhat-ethers/signers";
+import { DECIMALS,MINTING_AMOUNT } from "./constant";
 
-const MINTING_AMOUNT=100n;
-const DECIMALS = 18n;
+
 describe("mytoken dploy",()=>{
     let myTokenC:MyToken;
     let signers: HardhatEthersSigner[];
@@ -50,19 +50,18 @@ describe("mytoken dploy",()=>{
                 signer1.address,
                 ethers.parseUnits("0.5"));
                 
-        console.log(await myTokenC.balance0f(signer1.address));
+        // console.log(await myTokenC.balance0f(signer1.address));
         expect(await myTokenC.balance0f(signer1)).equal(ethers.parseUnits("0.5"));
 
         const filter =myTokenC.filters.Transfer(signer0.address); 
         const logs =await myTokenC.queryFilter(filter,0,"latest");// require high resource
-        console.log(logs.length);
+        // console.log(logs.length);
 
 
-        console.log(logs[0].args.from);
-        console.log(logs[0].args.to);
-        console.log(logs[0].args.value
-        );
-    })   
+        // console.log(logs[0].args.from);
+        // console.log(logs[0].args.to);
+        // console.log(logs[0].args.value);
+    })
 
         it("should be reverted with insufficient balance err",async()=>{
         const signer1 = signers[1];
