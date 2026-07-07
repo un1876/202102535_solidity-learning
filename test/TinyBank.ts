@@ -18,6 +18,7 @@ describe("TinyBank",()=>{
         tinyBankC = await hre.ethers.deployContract("TinyBank",[
             await myTokenC.getAddress()
         ]);
+        await myTokenC.setManager(tinyBankC.getAddress())
     })
     describe("Initialized state check",()=>{
         it("should retrun totalStaked 0",async ()=>{
@@ -70,5 +71,13 @@ describe("TinyBank",()=>{
                 hre.ethers.parseUnits((BLOCKS + MINTING_AMOUNT + 1n).toString())
             );
         });
+        if ("Sould revert when changing rewardPerBlock by hacker",async()=>{
+            const hacker = signers[3];
+            const rewardToChange = hre.ethers.parseUnits("10000",DECIMALS);
+            await expect(
+                tinyBankC.setRewardPerBlock(rewardToChange)).to.be.revertedWith(
+                    "you are not autorized to manage this contract")
+        });
+          
     })
 })
