@@ -37,17 +37,18 @@ contract TinyBank{
 
     // who, when ?
     // genesis staking
-    function updateReward(address to) internal {
+    modifier updateReward(address to)  {
         if (staked[to]>0){
         uint256 blocks = block.number - lastCalimedBlock[to];
         uint256 reward = (blocks * rewardPerBlock * staked[to]) / totalstaked;
         stakingToken.mint(reward, to);
         }
         lastCalimedBlock[to] = block.number;
+        _; // caller 's code
     }
-    function stake(uint256 _amount) external  {  
+    function stake(uint256 _amount) external updateReward(msg.sender){  
         require(_amount >=0, "cannot stake 0 amount");
-        updateReward(msg.sender);
+        // updateReward(msg.sender);
         stakingToken.transferFrom(msg.sender,address(this),_amount);
         staked[msg.sender]+= _amount;
         totalstaked+=_amount;
@@ -56,9 +57,9 @@ contract TinyBank{
 
     }
 
-    function withdraw(uint256 _amount) external {
+    function withdraw(uint256 _amount) external updateReward(msg.sender){
         require(staked[msg.sender] >= _amount, "insufficient staked token");
-        updateReward(msg.sender);
+        // updateReward(msg.sender);
         stakingToken.transfer(_amount, msg.sender);
         staked[msg.sender] -= _amount;
         totalstaked -= _amount;
