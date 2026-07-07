@@ -49,5 +49,6 @@ contract MyToken {
 
         emit Transfer(msg.sender, to, amount);
     }
+    
 
 }
