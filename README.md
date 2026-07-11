@@ -55,6 +55,12 @@ PRIVATE_KEY=0x<배포지갑 개인키>
 4. **Stake** (approve + stake, 승인 2회)
 5. **Staked Amount / Reward** 확인
 
+### 동작 확인 (데모)
+
+Faucet(200 MT) → Stake(100 MT) → Reward 확인까지 정상 동작한 화면:
+
+![TinyBank 스테이킹 동작](docs/demo.png)
+
 ## 테스트 결과
 
 `npx hardhat test test/TinyBank.ts`:
