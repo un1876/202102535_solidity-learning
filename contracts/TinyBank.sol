@@ -10,7 +10,7 @@
 
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.28;
-import "./MultiManagedAccess.sol";
+import "./ManagedAccess.sol";
 
 interface  IMyToken {
     function transfer(uint256 amount, address to) external;
@@ -18,20 +18,20 @@ interface  IMyToken {
     function mint(uint256 amount, address owner)external;
 
 }
-contract TinyBank is MultiManagedAccess{
+contract TinyBank is ManagedAccess{
     event Staked(address,uint256);
     event Withdraw(uint256 amount, address to);
     IMyToken public stakingToken;
 
-    mapping (address => uint) public  lastCalimedBlock;
+    mapping (address => uint) public  lastClaimedBlock;
     // address[] public stakedUsers;
     uint256 public rewardPerBlock;
     uint defaultRewardPerBlock = 1 * 10**18;
 
     mapping (address => uint) public  staked;
-    uint256  public totalstaked;
+    uint256  public totalStaked;
 
-    constructor(IMyToken _stakingToken, address[3] memory _managers)MultiManagedAccess(msg.sender,_managers){
+    constructor(IMyToken _stakingToken)ManagedAccess(msg.sender,msg.sender){
         stakingToken =_stakingToken;
         rewardPerBlock =defaultRewardPerBlock;
     }
@@ -41,15 +41,15 @@ contract TinyBank is MultiManagedAccess{
     // genesis staking
     modifier updateReward(address to)  {
         if (staked[to]>0){
-        uint256 blocks = block.number - lastCalimedBlock[to];
-        uint256 reward = (blocks * rewardPerBlock * staked[to]) / totalstaked;
+        uint256 blocks = block.number - lastClaimedBlock[to];
+        uint256 reward = (blocks * rewardPerBlock * staked[to]) / totalStaked;
         stakingToken.mint(reward, to);
         }
-        lastCalimedBlock[to] = block.number;
+        lastClaimedBlock[to] = block.number;
         _; // caller 's code
     }
 
-    function setRewardPerBlock(uint256 _amount)external onlyAllConfirmed{
+    function setRewardPerBlock(uint256 _amount)external onlyManager{
         rewardPerBlock =_amount;
     }
     function stake(uint256 _amount) external updateReward(msg.sender){  
@@ -57,7 +57,7 @@ contract TinyBank is MultiManagedAccess{
         // updateReward(msg.sender);
         stakingToken.transferFrom(msg.sender,address(this),_amount);
         staked[msg.sender]+= _amount;
-        totalstaked+=_amount;
+        totalStaked+=_amount;
         // stakedUsers.push(msg.sender);
         emit Staked(msg.sender, _amount);
 
@@ -68,7 +68,7 @@ contract TinyBank is MultiManagedAccess{
         // updateReward(msg.sender);
         stakingToken.transfer(_amount, msg.sender);
         staked[msg.sender] -= _amount;
-        totalstaked -= _amount;
+        totalStaked -= _amount;
         // if (staked[msg.sender] == 0) {
         //     uint256 index;
         //     for (uint i = 0; i < stakedUsers.length; i++) {
@@ -81,5 +81,14 @@ contract TinyBank is MultiManagedAccess{
         //     stakedUsers.pop();
         // }
         emit Withdraw(_amount, msg.sender);
+    }
+
+    function currentReward(address to) external view returns (uint256) {
+        if (staked[to] > 0) {
+            uint256 blocks = block.number - lastClaimedBlock[to];
+            return (blocks * rewardPerBlock * staked[to]) / totalStaked;
+        } else {
+            return 0;
+        }
     }
 }

@@ -1,4 +1,5 @@
 import { HardhatUserConfig } from "hardhat/config";
+import "dotenv/config";
 import "@nomicfoundation/hardhat-toolbox";
 import "@nomiclabs/hardhat-vyper";
 
@@ -10,7 +11,7 @@ const config: HardhatUserConfig = {
   networks: {
     kairos: {
       url: "https://public-en-kairos.node.kaia.io",
-      accounts: [ "0xb37ff297ce47a572ddaff5320e7aeac92cfe55265a5a84d492b7730e87657ad4",],
+      accounts: process.env.PRIVATE_KEY ? [process.env.PRIVATE_KEY] : [],
     },
   },
   etherscan: {
